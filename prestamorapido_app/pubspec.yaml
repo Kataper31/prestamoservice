@@ -1,0 +1,30 @@
+name: prestamorapido_app
+description: Préstamo Rápido - aplicación Flutter para gestionar préstamos con API JWT.
+publish_to: 'none'
+version: 3.0.0+30
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  image_picker: ^1.1.2
+  share_plus: ^10.1.4
+  http: ^1.6.0
+  flutter_secure_storage: ^9.2.4
+  image: 4.5.4
+  pdf: ^3.11.3
+  url_launcher: ^6.3.1
+  signature: ^6.3.0
+  local_auth: ^3.0.0
+  flutter_local_notifications: ^19.5.0
+  timezone: ^0.10.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+

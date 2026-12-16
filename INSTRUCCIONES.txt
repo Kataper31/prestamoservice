@@ -1,0 +1,123 @@
+﻿PRÉSTAMO RÁPIDO v3.0.0 | EJECUCIÓN EN CELULAR ANDROID POR USB
+=============================================================
+
+La aplicación se abre en el celular. La laptop mantiene la base de datos y el
+servidor local. Mantén el cable conectado, la laptop activa y el backend en
+ejecución mientras uses la app. Cada compañero tendrá su propia base vacía.
+No se incluyen cuentas ni datos del equipo original. Usa datos ficticios.
+
+1. PREPARAR EL PROYECTO
+Extrae el ZIP completo en una ruta corta, por ejemplo C:\Proyectos.
+No abras los proyectos dentro del ZIP. Se necesitan Internet para descargar
+dependencias la primera vez y un cable USB que permita transferir datos.
+
+Herramientas del proyecto:
+- PostgreSQL 19 y pgAdmin 4.
+- IntelliJ IDEA con JDK 21 e integración Maven.
+- Postman.
+- Android Studio con los plugins Flutter y Dart. Configura la ruta del SDK
+  Flutter (versión usada 3.47.7, Dart incluido 3.13.5). En SDK Manager instala
+  Android SDK Platform 36, Build Tools y Android SDK Platform Tools.
+- Celular físico Android 7.0 o superior (API 24). Se probó en un Samsung SM-A266M.
+
+2. POSTGRESQL Y PGADMIN 4
+Abre pgAdmin y conéctate a tu servidor local (127.0.0.1, puerto 5432).
+En Login/Group Roles > Create crea el rol rapido_app. Define tu propia
+contraseña en Definition y activa Can login en Privileges. No le concedas
+superusuario. En Databases > Create > Database crea prestamo_rapido y selecciona
+rapido_app como propietario. Si ya existe, usa un nombre nuevo y cambia
+también DB_NAME en el paso 3. No borres bases anteriores.
+
+Conéctate a esa base como rapido_app (puedes registrar otra conexión en
+pgAdmin con ese usuario). Abre Query Tool sobre la base NUEVA, abre
+base_datos/esquema_base_datos.sql y ejecuta el archivo completo una sola vez.
+Actualiza Schemas > public > Tables. Deben aparecer siete tablas.
+No ejecutes el SQL sobre una base que ya tiene tablas del proyecto.
+
+3. INTELLIJ IDEA | INICIAR EL BACKEND
+File > Open > prestamoservice/pom.xml > abrir como proyecto Maven. Espera
+la sincronización. Selecciona JDK 21 en Project Structure y en Maven.
+Run > Edit Configurations > + > Application. Selecciona el módulo del backend.
+Main class: com.flores.prestamoservice.PrestamoserviceApplication
+Working directory: la carpeta prestamoservice que acabas de extraer.
+En Modify options añade VM options: -Duser.timezone=America/Lima
+
+En Environment variables agrega una fila por variable. Los textos entre
+corchetes se sustituyen por valores propios, sin escribir los corchetes.
+
+DB_NAME         prestamo_rapido
+DB_USER         rapido_app
+DB_PASSWORD     [contraseña de rapido_app creada en pgAdmin]
+JWT_SECRET      [64 caracteres ASCII aleatorios y privados, estables]
+SERVER_ADDRESS  127.0.0.1
+PORT            8080
+ADMIN_EMAIL     [correo ficticio de administración que no esté registrado]
+ADMIN_PASSWORD  [contraseña privada y única de al menos 12 caracteres]
+
+No guardes secretos en archivos compartidos. No cambies application.properties.
+Pulsa Run. Verifica en la consola que Spring Boot inició en el puerto 8080.
+Las variables ADMIN crean la cuenta inicial solo si el correo está libre.
+Una vez comprobado el acceso, puedes quitarlas de la configuración. Conserva
+las demás, especialmente JWT_SECRET. El backend debe seguir abierto.
+
+4. POSTMAN | COMPROBAR LA API
+Importa los dos JSON de postman y selecciona el entorno Préstamo Rápido Local.
+Envía únicamente GET http://127.0.0.1:8080/salud sin autorización.
+Resultado esperado: HTTP 200 y {"estado":"ok","version":"3.0"}.
+El orden de los campos puede variar. No ejecutes la colección completa:
+incluye operaciones que cambian o eliminan datos de prueba.
+Si falla, revisa primero el puerto, el usuario de PostgreSQL y la consola
+de IntelliJ. No continúes hasta que responda la API.
+
+5. ANDROID STUDIO | CONECTAR EL CELULAR FÍSICO
+En el celular abre Ajustes > Acerca del teléfono > Información de software.
+Toca siete veces Número de compilación. En Opciones de desarrollador activa
+Depuración USB. Los nombres pueden variar según el fabricante.
+Conecta el cable de datos y acepta la autorización de depuración únicamente
+para tu propia laptop.
+
+En Android Studio selecciona File > Open y abre prestamorapido_app, la carpeta
+que contiene pubspec.yaml. No abras solo la subcarpeta android.
+En la terminal de Android Studio, desde prestamorapido_app, ejecuta:
+
+flutter pub get
+flutter devices
+adb devices
+adb reverse tcp:8080 tcp:8080
+adb reverse --list
+
+Debe aparecer el teléfono con estado device y la redirección 8080.
+Si adb no se reconoce, consulta la ubicación del SDK en SDK Manager y añade
+su subcarpeta platform-tools al PATH de Windows. Reinicia Android Studio.
+Si aparece unauthorized, desbloquea el celular y acepta la solicitud USB.
+
+6. INSTALAR Y ABRIR EN EL TELÉFONO
+En Android Studio, Run > Edit Configurations > + > Flutter:
+- Dart entrypoint: lib/main.dart
+- Additional run args: --dart-define=API_URL=http://127.0.0.1:8080
+
+Selecciona el nombre de tu celular físico en el selector de dispositivos.
+Pulsa Run. La primera compilación tarda más por la descarga de Gradle.
+Si prefieres usar la terminal del mismo Android Studio, este comando hace
+lo mismo (sustituye ID_CELULAR por el identificador de flutter devices):
+
+flutter run -d ID_CELULAR --dart-define=API_URL=http://127.0.0.1:8080
+
+No omitas API_URL. El teléfono necesita el túnel USB para llegar al backend.
+Si Android indica una firma incompatible con otra instalación, no desinstales
+la aplicación si hay información que debas preservar. Usa un teléfono de
+prueba sin esa instalación o la misma clave de firma del APK anterior.
+
+7. PRIMER USO Y SIGUIENTES SESIONES
+En el teléfono acepta la bienvenida y pulsa Crear una cuenta para registrar
+un prestamista con otro correo ficticio. Para administración inicia sesión
+con los valores ADMIN que configuraste en IntelliJ.
+En Clientes puedes escribir la dirección manualmente. Usar mi ubicación es
+opcional. Solo úsala en el lugar correcto y con autorización. Comprueba la
+dirección sugerida antes de guardar. No uses datos reales para la demostración.
+
+Cada vez que reconectes el teléfono, comprueba PostgreSQL, inicia el backend
+desde IntelliJ, verifica /salud y repite adb reverse tcp:8080 tcp:8080.
+Si ya está instalada, puedes abrir la app desde su icono con el USB conectado.
+No hace falta recrear tablas ni cuentas. Al terminar la práctica desactiva
+la depuración USB si ya no la necesitas.

@@ -1,6 +1,36 @@
-target/
+# Configuración privada y credenciales
 .env
-*.local
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+key.properties
+local.properties
+application-local.properties
+application-local.yml
+application-local.yaml
+*.postman_environment.json
+# Entornos de desarrollo
 .idea/
+.vscode/
+.run/
 *.iml
+.gradle/
+.dart_tool/
+.flutter-plugins*
+.pub-cache/
+**/local.properties
+# Archivos generados
+build/
+target/
+out/
+*.apk
+*.aab
+*.log
+*.backup
+*.dump
 .DS_Store
+Thumbs.db

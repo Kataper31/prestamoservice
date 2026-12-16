@@ -1,0 +1,9 @@
+target/
+*.dump
+*.backup
+*.log
+.env
+*.local
+.idea/
+*.iml
+.DS_Store
